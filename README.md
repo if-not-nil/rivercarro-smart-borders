@@ -1,3 +1,4 @@
+> Fork: the logic responsible for smart gaps also executes `riverctl border-width [0/1]`.  
 # Rivercarro
 
 A slightly modified version of _rivertile_ layout generator for
