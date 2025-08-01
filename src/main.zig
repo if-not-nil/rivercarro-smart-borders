@@ -91,6 +91,7 @@ const Config = struct {
     width_ratio: f64 = 1.0,
     width_ratio_centered: bool = false,
     per_tag: bool = false,
+    single_window: bool = false,
 };
 
 const Context = struct {
@@ -284,6 +285,19 @@ const Output = struct {
 
                 const only_one_view = ev.view_count == 1 or active_cfg.main_location == .monocle;
 
+                if (cfg.single_window != only_one_view) {
+                    const argv = [_][]const u8{ "riverctl", "border-width", switch (only_one_view) {
+                        true => "0",
+                        else => "1",
+                    } };
+                    var proc = std.process.Child.init(&argv, gpa);
+                    proc.stdin_behavior = .Ignore;
+                    proc.stdout_behavior = .Ignore;
+                    proc.stderr_behavior = .Ignore;
+                    proc.spawn() catch unreachable;
+
+                    cfg.single_window = only_one_view;
+                }
                 // Don't add gaps if there is only one view.
                 if (only_one_view and cfg.smart_gaps) {
                     cfg.outer_gaps = 0;
